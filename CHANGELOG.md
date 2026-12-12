@@ -1,4 +1,9 @@
-# Changelog for No Actions 18.8.2025
+# Changelog for No Actions 12.12.2026
+
+1.4.1.0
+- Use `CBA_fnc_hideAction` if available.
+
+# Changelog for No Actions 18.8.2026
 
 1.4.0.0
 - Use 2.22 `hideActions` command to hide actions. No longer requires game restart for changes to take effect.

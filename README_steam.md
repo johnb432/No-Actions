@@ -1,7 +1,6 @@
 [b]No Actions[/b] is a client side mod that removes action menu actions. These can be configured in the CBA settings.
 
 [h2]CBA Settings[/h2]
-
 [list]
 [*] Collision lights on & off
 [*] Eject (which ACE3 also offers to disable)
