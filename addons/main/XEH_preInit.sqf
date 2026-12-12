@@ -30,7 +30,7 @@ GVAR(backpackAction) = trim "
 ";
 
 // Removes addition of inventory action by ACE when unit is unconscious; Requires mission restart to remove the removal
-if (isClass (configFile >> "CfgPatches" >> "ace_medical_status")) then {
+if (isClass (configFile >> "CfgPatches" >> "ace_medical_status") && {(getArray (configFile >> "CfgPatches" >> "ace_main" >> "versionAr")) params ["_major", "_minor", "_patch"]; _major == 3 && {_minor < 21 || (_minor == 21 && _patch < 3)}}) then {
     #define GEAR_ACTION_ENUM 111
     #define OPENBAG_ACTION_ENUM 120
 

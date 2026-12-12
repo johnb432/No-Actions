@@ -19,6 +19,10 @@
 
 params ["_action", "_hide", ["_unit", cameraOn]];
 
+if (!isNil "CBA_fnc_hideAction") exitWith {
+    [_action, QUOTE(ADDON), _hide, true] call CBA_fnc_hideAction;
+};
+
 private _key = hashValue _unit;
 private _hiddenActions = GVAR(hiddenActions) getOrDefault [_key, createHashMap, true];
 private _hidden = _action in _hiddenActions;

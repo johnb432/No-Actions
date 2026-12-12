@@ -1,5 +1,7 @@
 #include "script_component.hpp"
 
+if (!isNil "CBA_fnc_hideAction") exitWith {};
+
 addMissionEventHandler ["PlayerViewChanged", {
     params ["", "", "", "_oldCameraOn", "_newCameraOn"];
 
