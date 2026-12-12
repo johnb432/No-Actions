@@ -1,11 +1,13 @@
-# From https://github.com/acemod/ACE3/blob/master/.github/workflows/hemtt.yml
 name: HEMTT
 
 on:
   push:
     branches:
-    - main
-  pull_request_target:
+    - master
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   hemtt:
@@ -13,21 +15,10 @@ jobs:
     runs-on: windows-latest
     steps:
     - name: Checkout the source code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Setup HEMTT
       uses: arma-actions/hemtt@v1
-    - name: Checkout pull request
-      uses: actions/checkout@v4
-      if: ${{ github.event_name == 'pull_request_target' }}
-      with:
-        path: pullrequest
-        ref: 'refs/pull/${{ github.event.number }}/merge'
-    - name: Replace addons with pull request addons
-      if: ${{ github.event_name == 'pull_request_target' }}
-      run: |
-        rm -r addons\
-        rm -r include\
-        xcopy /e /h /q pullrequest\addons addons\
-        xcopy /e /h /q pullrequest\include include\
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Authenticated API requests to avoid rate limits
     - name: Run HEMTT build
       run: hemtt build
