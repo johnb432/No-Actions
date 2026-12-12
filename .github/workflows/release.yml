@@ -1,4 +1,3 @@
----
 name: tagged-release
 
 on:
@@ -15,30 +14,37 @@ jobs:
     runs-on: windows-latest
     steps:
     - name: Checkout the source code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Setup HEMTT
       uses: arma-actions/hemtt@v1
-    - name: Checkout pull request
-      uses: actions/checkout@v4
-      if: ${{ github.event_name == 'pull_request_target' }}
-      with:
-        path: pullrequest
-        ref: 'refs/pull/${{ github.event.number }}/merge'
-    - name: Replace addons with pull request addons
-      if: ${{ github.event_name == 'pull_request_target' }}
-      run: |
-        rm -r addons\
-        rm -r include\
-        xcopy /e /h /q pullrequest\addons addons\
-        xcopy /e /h /q pullrequest\include include\
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Authenticated API requests to avoid rate limits
     - name: Run HEMTT release
       run: hemtt release
     - name: Remove 'latest' zip
       run: del releases\*latest.zip
+    - name: Extract changelog
+      env:
+        TAG: ${{ github.ref_name }}
+      run: |
+        $version = $env:TAG.TrimStart('v')
+        $found = $false
+        $notes = @()
+        foreach ($line in Get-Content CHANGELOG.md) {
+          if (-not $found) {
+            if ($line.Trim() -eq $version) { $found = $true }
+            continue
+          }
+          if ($line -match '^# ') { break }
+          $notes += $line
+        }
+        $text = ($notes -join "`n").Trim()
+        if (-not $text) { Write-Error "No changelog entry found for $version"; exit 1 }
+        Set-Content -Path notes.md -Value $text
     - name: Create release
-      uses: marvinpinto/action-automatic-releases@latest
-      with:
-        repo_token: "${{ secrets.GITHUB_TOKEN }}"
-        automatic_release_tag: "${{ github.ref_name }}"
-        prerelease: false
-        files: releases\
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ github.ref_name }}
+      run: |
+        $files = (Get-ChildItem releases -File).FullName
+        gh release create $env:TAG $files --title $env:TAG --notes-file notes.md
